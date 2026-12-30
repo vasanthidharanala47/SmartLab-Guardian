@@ -1,280 +1,522 @@
-# SMARTLAB GUARDIAN
-### Secure and Automated Laboratory Control System
+# 🔐 SmartLab Guardian: Secure and Automated Laboratory Control System
+
+### Intelligent Laboratory Automation Using LPC2148 ARM7 Microcontroller
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Controller-LPC2148-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Architecture-ARM7-orange?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Language-Embedded%20C-green?style=for-the-badge" />
-</p>
 
-<p align="center">
-  <b>Password Authentication | RTC Scheduling | IR Remote Control | Emergency Protection</b>
+**LPC2148 | ARM7 | Embedded C | Keil µVision | RTC | IR Communication | External Interrupts**
+
 </p>
 
 ---
 
-## 1. Project Overview
+## 📌 Project Overview
 
-**SmartLab Guardian** is a microcontroller-based laboratory automation and security system developed using the **NXP LPC2148 ARM7 microcontroller**.
+SmartLab Guardian is an embedded systems project developed using the **LPC2148 ARM7 microcontroller** to automate laboratory operations, improve security, and ensure equipment safety.
 
-The main objective of this project is to provide secure laboratory access, automate equipment operation based on predefined time schedules, and implement an emergency response mechanism.
+The system integrates password-based authentication, RTC-based scheduling, infrared remote control, emergency shutdown, and real-time system monitoring into a single platform.
 
-The system uses a 4×4 matrix keypad for password authentication, an internal Real-Time Clock (RTC) for time-based access control, an infrared TV remote for equipment control, and external interrupts for emergency handling.
+The project is designed to reduce manual intervention, prevent unauthorized equipment usage, minimize energy wastage, and improve laboratory operational efficiency.
 
-An LCD displays system information, authentication status, time, and equipment status.
+---
 
-## 2. Key Features
+## 🎯 Project Objectives
 
-- **Password Authentication:** Provides secure access using a 4×4 matrix keypad.
-- **RTC-Based Scheduling:** Controls equipment operation according to predefined time intervals.
-- **IR Remote Control:** Allows equipment operation using an infrared TV remote.
-- **LCD Display:** Displays menus, time, authentication messages, and equipment status.
-- **Emergency Interrupt:** Provides high-priority emergency handling using EINT0.
-- **RTC Time Editing:** Allows date and time modification through EINT1.
-- **Equipment Status Monitoring:** Displays the status of two controlled output channels.
-- **Buzzer Indication:** Provides an audible warning during emergency conditions.
+- Implement password-based laboratory access control using a keypad.
+- Perform automatic equipment operation using RTC-based scheduling.
+- Implement infrared communication using a TV remote and TSOP1738 IR receiver.
+- Enable supervisory control of laboratory equipment.
+- Implement emergency shutdown using external interrupts.
+- Configure RTC date and time through an interrupt-driven editing menu.
+- Display real-time system information using an LCD.
+- Provide visual and audible warning indications.
+- Improve laboratory security and energy efficiency.
 
-## 3. System Block Diagram
+---
 
-The LPC2148 acts as the central processing unit. It receives inputs from the keypad, switches, and IR receiver, processes the information, and controls the LCD, LEDs, and buzzer.
+## 🧠 System Block Diagram
 
-```mermaid
-flowchart TB
+The following block diagram represents the overall architecture of the SmartLab Guardian system and the interfacing of peripherals with the LPC2148 microcontroller.
 
-    subgraph INPUT["INPUT SECTION"]
-        A["4×4 Matrix Keypad"]
-        B["Emergency Switch"]
-        C["RTC Edit Switch"]
-        D["IR Receiver (TSOP1738)"]
-        E["TV Remote"]
-    end
+![SmartLab Guardian Block Diagram](IMAGES/block_diagram.png)
 
-    subgraph PROCESSING["PROCESSING UNIT"]
-        F["NXP LPC2148<br/>ARM7 Microcontroller"]
-        G["Internal Real-Time Clock"]
-    end
+### System Components
 
-    subgraph OUTPUT["OUTPUT SECTION"]
-        H["16×2 LCD Display"]
-        I["LED 1 - Equipment 1"]
-        J["LED 2 - Equipment 2"]
-        K["Buzzer"]
-    end
-
-    A --> F
-    B --> F
-    C --> F
-    E --> D
-    D --> F
-    G <--> F
-
-    F --> H
-    F --> I
-    F --> J
-    F --> K
-```
-
-**Figure 1:** Functional block diagram of SmartLab Guardian.
-
-## 4. Hardware Requirements
-
-| Component | Description |
+| Component | Function |
 |---|---|
-| LPC2148 | ARM7 Microcontroller |
-| 16×2 LCD | Display Unit |
-| 4×4 Matrix Keypad | Password and Menu Input |
-| TSOP1738 | IR Receiver |
-| TV Remote | Wireless Control |
-| LED 1 and LED 2 | Equipment Status Indicators |
-| Buzzer | Emergency Alert |
-| Push Buttons | Emergency and RTC Editing |
-| Power Supply | Circuit Power |
+| LPC2148 | Main ARM7 microcontroller |
+| Internal RTC | Maintains current date and time |
+| Keypad | Password authentication and user input |
+| LCD | Displays system status and information |
+| TSOP1738 | Receives infrared remote signals |
+| TV Remote | Supervisory equipment control |
+| Emergency Switch | Activates emergency shutdown |
+| RTC Edit Switch | Activates RTC configuration mode |
+| External Interrupts | Handles emergency and RTC editing requests |
+| LED 1 | Represents laboratory Device 1 |
+| LED 2 | Represents laboratory Device 2 |
+| Buzzer | Provides audible warning indications |
+| Relay Driver | Supports electrical equipment switching |
 
-## 5. Software Requirements
+---
 
-| Software | Purpose |
-|---|---|
-| Embedded C | Firmware Development |
-| Keil uVision | Code Development and Compilation |
-| Flash Magic | Programming LPC2148 |
-| Proteus (if used) | Circuit Simulation |
+## 🔄 Working Principle
 
-## 6. Pin Configuration
+The SmartLab Guardian system operates based on four major mechanisms:
 
-The following pin assignments were used during project development.
+- 🔑 **Password Authentication**
+- 🕒 **RTC-Based Scheduling**
+- 📡 **Infrared Remote Control**
+- 🚨 **Interrupt-Driven Emergency Shutdown**
 
-| Device | LPC2148 Pin |
-|---|---|
-| Keypad Row 1 | P1.16 |
-| Keypad Row 2 | P1.17 |
-| Keypad Row 3 | P1.18 |
-| Keypad Row 4 | P1.19 |
-| Keypad Column 1 | P1.20 |
-| Keypad Column 2 | P1.21 |
-| Keypad Column 3 | P1.22 |
-| Keypad Column 4 | P1.23 |
-| LED 1 | P0.22 |
-| LED 2 | P0.21 |
-| Buzzer | P0.19 |
-| Emergency Switch | P0.1 / EINT0 |
-| RTC Edit Switch | P0.3 / EINT1 |
+### 1. Password Authentication
 
-**Note:** Verify the LCD and TSOP1738 signal connections against the final hardware circuit before adding their pin assignments.
+- The user enters a password using the keypad.
+- The system verifies the entered password.
+- If the password is correct, the system proceeds to check the authorized operating time.
+- If the password is incorrect, access is denied.
+- The authentication status is displayed on the LCD.
 
-## 7. Working Principle
+### 2. RTC-Based Scheduling
 
-### Step 1: System Initialization
+- The internal RTC continuously maintains the current date and time.
+- The system compares the current time with the predefined laboratory operating boundaries.
+- Equipment operation is permitted only during authorized operating hours.
+- Equipment access is restricted outside the configured time boundaries.
 
-- Initialize the LPC2148 peripherals.
-- Configure GPIO pins.
-- Initialize LCD and keypad.
-- Initialize the internal RTC.
-- Configure external interrupts.
-- Set the output devices to their initial safe states.
+### 3. Infrared Remote Control
 
-### Step 2: Password Authentication
+- A standard TV remote is used as a supervisory control device.
+- The TSOP1738 IR receiver receives infrared signals from the remote.
+- The LPC2148 processes the received commands.
+- Authorized users can switch laboratory devices ON and OFF.
+- LEDs represent the controlled laboratory equipment.
 
-- The LCD prompts the user to enter a password.
-- The user enters the password through the 4×4 keypad.
-- The controller validates the entered password.
-- If the password is incorrect, access is rejected.
-- If the password is correct, the system proceeds to the authorized operating flow.
+### 4. Emergency Shutdown
 
-### Step 3: RTC-Based Access Control
+- An emergency switch is connected to an external interrupt.
+- When the emergency switch is activated, the system immediately shuts down laboratory equipment.
+- The buzzer is activated to provide an audible warning.
+- The LCD displays an emergency notification.
+- Equipment operation is stopped during an emergency.
 
-- The LPC2148 reads the current time from its internal RTC.
-- The current time is compared with the configured access time.
-- Equipment operation is permitted during the allowed period.
-- Normal equipment activation is denied outside the permitted period.
+### 5. RTC Configuration
 
-### Step 4: Equipment Control Using IR Remote
+- A separate external interrupt activates RTC editing mode.
+- The administrator can modify the current date and time.
+- The updated values are stored in the RTC registers.
+- The system returns to normal operation after exiting editing mode.
 
-- The TV remote transmits an infrared signal.
-- The TSOP1738 receiver detects the signal.
-- The LPC2148 decodes the RC5 command.
-- Based on the received command, the corresponding equipment output is controlled.
-- The LCD displays the equipment status.
+---
 
-### Step 5: RTC Time and Date Editing
-
-- The RTC edit switch activates the EINT1 interrupt.
-- The system enters the RTC editing flow.
-- The user can modify the required date and time fields using the keypad.
-- The updated values are written to the internal RTC.
-
-### Step 6: Emergency Handling
-
-- The emergency switch activates EINT0.
-- Emergency handling receives priority over normal operation.
-- LED1 and LED2 are turned OFF.
-- The buzzer is activated.
-- Normal equipment ON commands are blocked while the emergency condition remains active.
-
-## 8. System Flowchart
+## 🔀 System Flowchart
 
 ```mermaid
 flowchart TD
+    A([Power ON]) --> B[Initialize LPC2148]
+    B --> C[Initialize RTC, LCD, Keypad, IR and GPIO]
+    C --> D[Enter Password]
+    D --> E{Password Valid?}
 
-    A([START]) --> B["Initialize LPC2148"]
-    B --> C["Initialize LCD, Keypad, RTC and IR"]
-    C --> D["Configure External Interrupts"]
-    D --> E["Enter Password"]
+    E -- No --> F[Access Denied]
+    F --> D
 
-    E --> F{"Password Correct?"}
+    E -- Yes --> G[Read Current RTC Time]
+    G --> H{Within Authorized Hours?}
 
-    F -->|No| G["Display Access Denied"]
-    G --> E
+    H -- No --> I[Restrict Equipment Operation]
+    I --> G
 
-    F -->|Yes| H["Read RTC Time"]
-    H --> I{"Within Allowed Time?"}
+    H -- Yes --> J[Enable Supervisory Control]
+    J --> K[Receive IR Remote Command]
+    K --> L[Control Device 1 or Device 2]
+    L --> M[Update LCD Status]
+    M --> G
 
-    I -->|No| J["Display Access Restricted"]
-    J --> H
+    N[Emergency Interrupt] --> O[Turn OFF All Devices]
+    O --> P[Activate Buzzer]
+    P --> Q[Display Emergency Message]
 
-    I -->|Yes| K["Display Main Menu"]
-
-    K --> L["Read Keypad / IR Command"]
-    L --> M{"Emergency Active?"}
-
-    M -->|Yes| N["LED1 OFF, LED2 OFF<br/>Buzzer ON"]
-    N --> O["Block Normal ON Commands"]
-
-    M -->|No| P{"Valid Command?"}
-    P -->|Yes| Q["Control Equipment"]
-    P -->|No| K
-
-    Q --> R["Update LCD Status"]
-    R --> K
-
-    O --> K
+    R[RTC Edit Interrupt] --> S[Enter RTC Editing Mode]
+    S --> T[Modify Date and Time]
+    T --> G
 ```
-
-## 9. Project Output
-
-The following section is reserved for actual hardware output photographs.
-
-**Replace the image filenames with your own photographs.**
-
-### 9.1 Hardware Setup
-
-![Hardware Setup](Hardware/Images/Hardware_Setup.jpg)
-
-### 9.2 LCD Display
-
-![LCD Display](Hardware/Images/LCD_Display.jpg)
-
-### 9.3 Keypad Authentication
-
-![Keypad Output](Hardware/Images/Keypad_Output.jpg)
-
-### 9.4 Equipment Control
-
-![Equipment Output](Hardware/Images/Equipment_Output.jpg)
-
-### 9.5 Emergency Condition
-
-![Emergency Output](Hardware/Images/Emergency_Output.jpg)
-
-> Add your actual project photographs inside the `Hardware/Images/` folder using the same filenames, or update the image paths above.
-
-## 10. Testing and Validation
-
-| Test Case | Expected Result |
-|---|---|
-| Power ON | LCD initializes and outputs enter safe state |
-| Correct Password | Authentication succeeds |
-| Incorrect Password | Access denied |
-| Allowed RTC Time | Equipment operation permitted |
-| Outside RTC Time | Equipment activation restricted |
-| Valid IR Command | Corresponding output responds |
-| Emergency Switch | Both LEDs OFF and buzzer ON |
-| RTC Edit Switch | RTC editing mode requested |
-| IR ON During Emergency | Equipment remains OFF |
-
-## 11. Future Enhancements
-
-- Add multiple user authentication.
-- Implement access event logging.
-- Add non-volatile storage for settings.
-- Integrate a watchdog timer.
-- Add a hardware-independent emergency shutdown circuit.
-- Replace demonstration LEDs with appropriately isolated equipment control modules.
-
-## 12. Project Documentation
-
-Complete project documentation, including system architecture, hardware requirements, pin configuration, software design, algorithms, and testing details:
-
-[View Complete Project Documentation](Documentation/SmartLab_Guardian_Complete_Project_Documentation.pdf)
-
-## 13. Author
-
-**Vasanthi Dharanala**
-
-Embedded Systems | ARM7 | LPC2148 | Embedded C
 
 ---
 
-<p align="center">
-  <b>SMARTLAB GUARDIAN</b><br>
-  Secure and Automated Laboratory Control System
-</p>
+## 📋 System Decision Table
+
+| Authentication | Operating Time | Emergency | System Status |
+|---|---|---|---|
+| Invalid | Any | No | Access Denied |
+| Valid | Outside boundaries | No | Equipment Restricted |
+| Valid | Within boundaries | No | Control Enabled |
+| Valid | Within boundaries | Yes | Emergency Shutdown |
+| Any | Any | Yes | All Devices OFF |
+
+---
+
+## ⚙️ Hardware Requirements
+
+| Component | Description |
+|---|---|
+| LPC2148 | ARM7TDMI-S Microcontroller |
+| LCD | System information display |
+| Keypad | Password and configuration input |
+| LEDs | Laboratory equipment representation |
+| TSOP1738 | Infrared signal receiver |
+| TV Remote | Wireless supervisory control |
+| Buzzer | Audible emergency warning |
+| Switches | Emergency shutdown and RTC editing |
+| Relay Driver | Electrical equipment control |
+| 32.768 kHz Crystal | RTC clock source |
+| Power Supply | Hardware operation |
+
+---
+
+## 💻 Software Requirements
+
+- Embedded C Programming
+- Keil µVision IDE
+- Keil C Compiler
+- Flash Magic
+- LPC2148 Development Board
+
+---
+
+## 🔌 Hardware Interfacing
+
+### 1. LPC2148 Microcontroller
+
+The LPC2148 is a 32-bit ARM7TDMI-S based microcontroller used as the central processing unit of the project.
+
+The following peripherals are utilized:
+
+- General Purpose Input/Output (GPIO)
+- Real-Time Clock (RTC)
+- External Interrupt Controller (VIC)
+- External Interrupts
+- Timers
+- Pin Connect Block
+
+### 2. Keypad Interfacing
+
+The keypad is used for:
+
+- Password entry.
+- User authentication.
+- RTC configuration.
+- Menu navigation.
+
+### 3. LCD Interfacing
+
+The LCD continuously displays system information such as:
+
+- Current time and date.
+- Authentication status.
+- Access granted or denied messages.
+- Device ON/OFF status.
+- Emergency notifications.
+- RTC editing menu.
+
+### 4. RTC Interfacing
+
+The internal RTC maintains the following parameters:
+
+- Seconds
+- Minutes
+- Hours
+- Day
+- Date
+- Month
+- Year
+
+The RTC is used to determine whether the current time is within the authorized laboratory operating boundaries.
+
+### 5. IR Receiver Interfacing
+
+The TSOP1738 IR receiver receives infrared signals transmitted by the TV remote.
+
+The received commands are processed by the microcontroller to control laboratory devices.
+
+| Remote Command | Operation |
+|---|---|
+| Device 1 ON | Activates Device 1 |
+| Device 1 OFF | Deactivates Device 1 |
+| Device 2 ON | Activates Device 2 |
+| Device 2 OFF | Deactivates Device 2 |
+
+### 6. External Interrupt Interfacing
+
+Two external interrupts are used in this project.
+
+| Interrupt | Function |
+|---|---|
+| External Interrupt 1 | Emergency shutdown |
+| External Interrupt 2 | RTC editing mode |
+
+### 7. LED Interfacing
+
+LEDs represent laboratory electrical equipment.
+
+| Component | Representation |
+|---|---|
+| LED 1 | Laboratory Device 1 |
+| LED 2 | Laboratory Device 2 |
+
+### 8. Buzzer Interfacing
+
+The buzzer provides an audible warning during emergency conditions.
+
+---
+
+## 🚨 Emergency Shutdown Logic
+
+The emergency shutdown mechanism has the highest operational priority.
+
+```c
+if(emergency_flag)
+{
+    DEVICE1_OFF();
+    DEVICE2_OFF();
+    BUZZER_ON();
+}
+```
+
+The above code represents the conceptual emergency shutdown logic.
+
+When an emergency occurs:
+
+1. All connected devices are turned OFF.
+2. The buzzer is activated.
+3. The LCD displays an emergency message.
+4. Normal equipment operation is restricted.
+
+---
+
+## 🕒 RTC Configuration Menu
+
+The RTC editing menu allows administrators to modify individual date and time parameters.
+
+| Option | Parameter |
+|---|---|
+| 1 | Hour |
+| 2 | Minute |
+| 3 | Second |
+| 4 | Day |
+| 5 | Date |
+| 6 | Month |
+| 7 | Year |
+| 8 | Exit |
+
+---
+
+## 🖥️ LCD Display Operation
+
+The LCD displays different messages depending on the current system state.
+
+| System Condition | Display Message |
+|---|---|
+| System Startup | SmartLab Guardian |
+| Authentication | Enter Password |
+| Correct Password | Access Granted |
+| Incorrect Password | Access Denied |
+| Unauthorized Time | Access Restricted |
+| Device Activated | Device ON |
+| Device Deactivated | Device OFF |
+| Emergency | Emergency Shutdown |
+| RTC Configuration | RTC Edit Mode |
+
+*The messages above are representative examples.*
+
+---
+
+## ✨ Key Features
+
+| Feature | Description |
+|---|---|
+| Password Authentication | Prevents unauthorized laboratory access |
+| RTC Scheduling | Time-based equipment operation |
+| IR Remote Control | Wireless supervisory control |
+| Emergency Shutdown | Interrupt-driven equipment shutdown |
+| RTC Editing | Configurable date and time |
+| LCD Display | Real-time system monitoring |
+| LED Indication | Visual device status |
+| Buzzer Alert | Audible emergency warning |
+| External Interrupts | Immediate event handling |
+| Embedded C | Modular microcontroller programming |
+| Energy Efficiency | Restricts unnecessary equipment operation |
+
+---
+
+## 📸 Project Hardware Demonstration
+
+### 1. Complete LPC2148 Hardware Setup
+
+![Hardware Setup](IMAGES/hardware_setup.jpg)
+
+### 2. Password Authentication
+
+![Password Authentication](IMAGES/password_authentication.jpg)
+
+### 3. RTC Time and Date Display
+
+![RTC Display](IMAGES/rtc_display.jpg)
+
+### 4. IR Remote Device Control
+
+![IR Remote Control](IMAGES/ir_remote_control.jpg)
+
+### 5. Emergency Shutdown
+
+![Emergency Shutdown](IMAGES/emergency_shutdown.jpg)
+
+### 6. RTC Editing Mode
+
+![RTC Editing](IMAGES/rtc_editing.jpg)
+
+---
+
+## 📂 Repository Structure
+
+```text
+SmartLab-Guardian-LPC2148/
+│
+├── EXTERNAL_INTERRUPT/
+│   └── External interrupt driver files
+│
+├── KEYPAD/
+│   └── Keypad driver files
+│
+├── LCD/
+│   └── LCD driver files
+│
+├── RTCFILES/
+│   └── RTC driver files
+│
+├── IR_RECEIVER/
+│   └── IR communication driver files
+│
+├── GPIO/
+│   └── GPIO driver files
+│
+├── DELAY/
+│   └── Delay driver files
+│
+├── IMAGES/
+│   ├── block_diagram.png
+│   ├── hardware_setup.jpg
+│   ├── password_authentication.jpg
+│   ├── rtc_display.jpg
+│   ├── ir_remote_control.jpg
+│   ├── emergency_shutdown.jpg
+│   └── rtc_editing.jpg
+│
+├── DOCUMENTATION/
+│   └── SmartLab_Guardian.pdf
+│
+├── main.c
+│
+└── README.md
+```
+
+---
+
+## 🚀 How to Run the Project
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/your-username/SmartLab-Guardian-LPC2148.git
+```
+
+### Step 2: Open the Project
+
+- Open Keil µVision IDE.
+- Create or open the LPC2148 project.
+- Add the required source and header files.
+- Configure the target microcontroller as LPC2148.
+
+### Step 3: Build the Project
+
+- Compile the Embedded C source files.
+- Resolve any compilation errors.
+- Generate the HEX file.
+
+### Step 4: Flash the Microcontroller
+
+- Connect the LPC2148 development board to the computer.
+- Open Flash Magic.
+- Select the LPC2148 microcontroller.
+- Select the appropriate COM port.
+- Load the generated HEX file.
+- Program the microcontroller.
+
+### Step 5: Execute the Project
+
+- Power ON the development board.
+- Enter the password using the keypad.
+- Verify the authorized operating time.
+- Control laboratory devices using the TV remote.
+- Test the emergency shutdown switch.
+- Verify RTC configuration mode.
+
+---
+
+## 🌍 Applications
+
+- Educational laboratories.
+- Engineering colleges.
+- Research laboratories.
+- Industrial training centers.
+- Smart campus environments.
+- Automated equipment management systems.
+- Secure laboratory management systems.
+
+---
+
+## 📈 Advantages
+
+- Improved laboratory security.
+- Reduced unauthorized equipment usage.
+- Reduced energy wastage.
+- Real-time equipment monitoring.
+- Immediate emergency shutdown.
+- Wireless supervisory control.
+- Easy RTC configuration.
+- Cost-effective embedded system.
+- Scalable and modular architecture.
+
+---
+
+## 🚀 Future Enhancements
+
+- IoT-based laboratory monitoring.
+- Mobile application integration.
+- RFID-based authentication.
+- Biometric authentication.
+- Cloud-based activity logging.
+- Energy consumption monitoring.
+- Automatic fault detection.
+- Wireless equipment monitoring.
+- Multi-user access management.
+
+---
+
+## 👨‍💻 Author
+
+**Vasanthi Dharanala**
+
+Embedded Systems | ARM7 | LPC2148 | Embedded C | Microcontroller Programming
+
+---
+
+## 📜 Project Documentation
+
+[View Project Documentation](DOCUMENTATION/SmartLab_Guardian.pdf)
+
+---
+
+⭐ If you find this project useful, consider giving this repository a star!
+
+**Building Secure and Intelligent Embedded Systems with ARM7.**
