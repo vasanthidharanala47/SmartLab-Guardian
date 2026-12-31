@@ -233,7 +233,7 @@ flowchart TD
 
 ### 6. RTC Editing Mode
 
-![RTC Editing](IMAGES/rtc_editing.jpg)
+![RTC Editing](images/RTC_EDIT.jpeg)
 
 ---
 
