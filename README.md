@@ -235,7 +235,7 @@ flowchart LR
 
 ### 2. proteous simulation
 
-![Password Authentication](IMAGES/password_authentication.jpg)
+![Password Authentication](images/Password_simulation.png)
 
 
 ---
