@@ -231,7 +231,7 @@ flowchart LR
 
 ### 1. Complete LPC2148 Hardware Setup
 
-![Hardware Setup](IMAGES/hardware_setup.jpg)
+![Hardware Setup](images/Hardware_setup.jpeg)
 
 ### 2. proteous simulation
 
