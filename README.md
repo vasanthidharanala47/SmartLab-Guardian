@@ -172,42 +172,60 @@ The following pin assignments were used during project development.
 
 ## 8. System Flowchart
 
+### 8.1 Main Operating Flow
+
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":50,"rankSpacing":45},"themeVariables":{"lineColor":"#64748b","fontSize":"15px"}}}%%
 flowchart TD
+    A(["🚀 START"]) ==> B["⚙️ Initialize System<br/>LCD · Keypad · RTC · IR · Interrupts"]
+    B ==> C[/"🔑 Enter Password"/]
+    C ==> D{"Password<br/>correct?"}
+    D -- No --> E["⛔ Access Denied"]
+    E -.-> C
+    D == Yes ==> F["🕒 Read RTC Time"]
+    F ==> G{"Within allowed<br/>time?"}
+    G -- No --> H["🔒 Access Restricted"]
+    H -.-> F
+    G == Yes ==> I["📋 Main Menu"]
+    I ==> J[/"📡 Read Keypad / IR Command"/]
+    J ==> K{"Emergency<br/>active?"}
+    K -- Yes --> L["🚫 Block ON Commands"]
+    K == No ==> M{"Valid<br/>command?"}
+    M == Yes ==> N["💡 Control Equipment"]
+    N ==> O["🖥️ Update LCD Status"]
+    O -.-> I
+    L -.-> I
+    M -- No --> I
 
-    A([START]) --> B["Initialize LPC2148"]
-    B --> C["Initialize LCD, Keypad, RTC and IR"]
-    C --> D["Configure External Interrupts"]
-    D --> E["Enter Password"]
+    classDef start fill:#0f172a,stroke:#0f172a,color:#ffffff,stroke-width:2px
+    classDef step fill:#eff6ff,stroke:#3b82f6,color:#0f172a,stroke-width:2px
+    classDef ask fill:#fffbeb,stroke:#f59e0b,color:#0f172a,stroke-width:2px
+    classDef good fill:#ecfdf5,stroke:#10b981,color:#0f172a,stroke-width:2px
+    classDef bad fill:#fef2f2,stroke:#ef4444,color:#0f172a,stroke-width:2px
 
-    E --> F{"Password Correct?"}
-
-    F -->|No| G["Display Access Denied"]
-    G --> E
-
-    F -->|Yes| H["Read RTC Time"]
-    H --> I{"Within Allowed Time?"}
-
-    I -->|No| J["Display Access Restricted"]
-    J --> H
-
-    I -->|Yes| K["Display Main Menu"]
-
-    K --> L["Read Keypad / IR Command"]
-    L --> M{"Emergency Active?"}
-
-    M -->|Yes| N["LED1 OFF, LED2 OFF<br/>Buzzer ON"]
-    N --> O["Block Normal ON Commands"]
-
-    M -->|No| P{"Valid Command?"}
-    P -->|Yes| Q["Control Equipment"]
-    P -->|No| K
-
-    Q --> R["Update LCD Status"]
-    R --> K
-
-    O --> K
+    class A start
+    class B,C,F,I,J step
+    class D,G,K,M ask
+    class N,O good
+    class E,H,L bad
 ```
+
+### 8.2 Interrupt Handling
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"lineColor":"#64748b","fontSize":"15px"}}}%%
+flowchart LR
+    A(["🚨 EINT0<br/>Emergency Switch"]) ==> B["LED1 & LED2 OFF<br/>Buzzer ON"] ==> C["Block ON Commands"]
+    D(["✏️ EINT1<br/>RTC Edit Switch"]) ==> E["Edit Date & Time<br/>using Keypad"] ==> F["Save to RTC"]
+
+    classDef red fill:#fef2f2,stroke:#ef4444,color:#0f172a,stroke-width:2px
+    classDef purple fill:#f5f3ff,stroke:#8b5cf6,color:#0f172a,stroke-width:2px
+
+    class A,B,C red
+    class D,E,F purple
+```
+
+**Figure 2:** Main operating flow and interrupt handling of SmartLab Guardian.
 
 ## 9 Project Hardware Demonstration
 
@@ -270,5 +288,4 @@ Embedded Systems | ARM7 | LPC2148 | Embedded C
 
 <p align="center">
   <b>SMARTLAB GUARDIAN</b><br>
-  Secure and Automated Laboratory Control System
 </p>
