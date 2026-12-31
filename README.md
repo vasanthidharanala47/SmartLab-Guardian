@@ -233,25 +233,10 @@ flowchart LR
 
 ![Hardware Setup](IMAGES/hardware_setup.jpg)
 
-### 2. Password Authentication
+### 2. proteous simulation
 
 ![Password Authentication](IMAGES/password_authentication.jpg)
 
-### 3. RTC Time and Date Display
-
-![RTC Display](IMAGES/rtc_display.jpg)
-
-### 4. IR Remote Device Control
-
-![IR Remote Control](IMAGES/ir_remote_control.jpg)
-
-### 5. Emergency Shutdown
-
-![Emergency Shutdown](images/EMERGENCY_PROTEUS_SIMULATION.png)
-
-### 6. RTC Editing Mode
-
-![RTC Editing](images/RTC_EDIT.jpeg)
 
 ---
 
