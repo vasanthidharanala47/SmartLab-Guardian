@@ -229,7 +229,7 @@ flowchart TD
 
 ### 5. Emergency Shutdown
 
-![Emergency Shutdown](IMAGES/emergency_shutdown.jpg)
+![Emergency Shutdown](images/EMERGENCY_PROTEUS_SIMULATION.png)
 
 ### 6. RTC Editing Mode
 
